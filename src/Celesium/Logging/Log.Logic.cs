@@ -12,6 +12,7 @@ public static partial class Log
 
     private static void LogMessage(AnsiColors.Names colorName, string prefix, object message, LogType logType, string? category)
     {
+        
         var utcNow = DateTime.UtcNow;
         var timeNow = TimeUtility.MillisecondsFrom01Jan1970(utcNow);
 
