@@ -19,6 +19,9 @@
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
 
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);1591</NoWarn>
+
         <PackageReadmeFile>ReadMe.md</PackageReadmeFile>
         <PackageProjectUrl>https://github.com/copperdevs/celesium</PackageProjectUrl>
         <RepositoryUrl>https://github.com/copperdevs/celesium</RepositoryUrl>
@@ -42,20 +45,20 @@
         </None>
     </ItemGroup>
     <ItemGroup>
-      <Compile Update="Logging\Log.Logic.cs">
-        <DependentUpon>Log.cs</DependentUpon>
-      </Compile>
-      <Compile Update="Logging\Log.Usage.cs">
-        <DependentUpon>Log.cs</DependentUpon>
-      </Compile>
+        <Compile Update="Logging\Log.Logic.cs">
+            <DependentUpon>Log.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Logging\Log.Usage.cs">
+            <DependentUpon>Log.cs</DependentUpon>
+        </Compile>
     </ItemGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-        <DocumentationFile>bin\Debug\CopperDevs.Celesium.xml</DocumentationFile>
+        <DocumentationFile>bin\Debug\Celesium.xml</DocumentationFile>
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-        <DocumentationFile>bin\Release\CopperDevs.Celesium.xml</DocumentationFile>
+        <DocumentationFile>bin\Release\Celesium.xml</DocumentationFile>
     </PropertyGroup>
-    
+
 </Project>
