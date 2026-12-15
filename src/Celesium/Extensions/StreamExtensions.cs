@@ -14,5 +14,14 @@ public static class StreamExtensions
             clonedStream.Position = 0;
             return clonedStream;
         }
+
+        public byte[] ToByteArray()
+        {
+            if (stream is MemoryStream memoryStream)
+                return memoryStream.ToArray();
+
+            using var ms = stream.Clone();
+            return ms.ToArray();
+        }
     }
 }
