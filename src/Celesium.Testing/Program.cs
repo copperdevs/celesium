@@ -43,6 +43,7 @@ public static class Program
                 "test 3",
             }
         );
+
         categoryLog?.Invoke
         (
             new List<string>
@@ -53,5 +54,20 @@ public static class Program
             },
             "Category"
         );
+
+        var bytes = "Hello World"u8.ToArray();
+
+        baseLog?.Invoke(bytes);
+        categoryLog?.Invoke(bytes, "Category");
+
+        var dictionary = new Dictionary<string, string>
+        {
+            ["one"] = "test 1",
+            ["two"] = "test 2",
+            ["three"] = "test 3"
+        };
+        
+        baseLog?.Invoke(dictionary);
+        categoryLog?.Invoke(dictionary, "Category");
     }
 }

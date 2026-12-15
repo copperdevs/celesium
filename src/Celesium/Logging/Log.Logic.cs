@@ -12,7 +12,6 @@ public static partial class Log
 
     private static void LogMessage(AnsiColors.Names colorName, string prefix, object message, LogType logType, string? category)
     {
-        
         var utcNow = DateTime.UtcNow;
         var timeNow = TimeUtility.MillisecondsFrom01Jan1970(utcNow);
 
@@ -41,7 +40,7 @@ public static partial class Log
 
         var timeText = $"{AnsiColors.Black}{AnsiColors.LightGrayBackground}{time}{AnsiColors.Black}{AnsiColors.Reset}{timeSpacer}";
         var categoryText = category is not null ? $"{AnsiColors.Black}{AnsiColors.LightGrayBackground}{category}{AnsiColors.Reset} " : string.Empty;
-        var prefixText = $"{backgroundColor}{prefix}:{AnsiColors.Reset}";
+        var prefixText = $"{AnsiColors.Black}{backgroundColor}{prefix}:{AnsiColors.Reset}";
 
         var context = new LoggedMessage(logType, timeNow, prefix, message.ToString()!);
         Write($"{timeText}{categoryText}{prefixText} {color}{message}", timeText, context);
@@ -51,16 +50,8 @@ public static partial class Log
     {
         // you never know sadly
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        if (message == null)
-            return false;
-
-        var isCollection = (
-                               message.GetType() is { IsGenericType: true } &&
-                               message.GetType().GetGenericTypeDefinition() == typeof(List<>)
-                           )
-                           || message.GetType().IsArray;
-
-        if (!isCollection)
+        
+        if (message is string || message is not IEnumerable enumerable)
             return false;
 
         if (ListLogType == ListLogType.Direct)
@@ -71,9 +62,9 @@ public static partial class Log
         }
 
         // we properly log this specific case elsewhere, so just return from here
-        if (message.GetType() == typeof(List<string>)) return false;
+        if (enumerable.GetType() == typeof(List<string>)) return false;
 
-        var stringList = ((IList)message)
+        var stringList = enumerable
             .Cast<object?>()
             .Select(item => (item ?? "null").ToString())
             .ToList();
@@ -119,7 +110,7 @@ public static partial class Log
         var timeSpacer = IncludeTimestamps ? " " : "";
 
         var timeText = $"{AnsiColors.Black}{AnsiColors.LightGrayBackground}{time}{AnsiColors.Black}{AnsiColors.Reset}{timeSpacer}";
-        var prefixText = $"{backgroundColor}{prefix}:{AnsiColors.Reset}";
+        var prefixText = $"{AnsiColors.Black}{backgroundColor}{prefix}:{AnsiColors.Reset}";
         var rawPrefixText = $"{time}{timeSpacer}{(category is not null ? $"{category} " : "")}{prefix}: "; // can't use prefixText&timeText for length of text due to AnsiColors coloring
         var categoryText = category is not null ? $"{AnsiColors.Black}{AnsiColors.LightGrayBackground}{category}{AnsiColors.Reset} " : string.Empty;
 
