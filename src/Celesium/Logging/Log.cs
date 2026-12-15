@@ -1,6 +1,7 @@
 // ReSharper disable MemberCanBePrivate.Global
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace CopperDevs.Celesium;
 
@@ -24,7 +25,12 @@ public static partial class Log
     // ReSharper disable once FieldCanBeMadeReadOnly.Global
     // ReSharper disable once ConvertToConstant.Global
     // ReSharper disable once MemberCanBePrivate.Global
-    public static bool IncludeTimestamps = true;
+    [Obsolete("Use Log.TimeDisplay instead")]
+    public static bool IncludeTimestamps
+    {
+        get => TimeDisplay != TimeDisplay.None;
+        set => TimeDisplay = value ? TimeDisplay.Both : TimeDisplay.None;
+    }
 
     /// <summary>
     /// Should exceptions logs hide the full stack trace
@@ -40,12 +46,31 @@ public static partial class Log
     public static ListLogType ListLogType = ListLogType.Multiple;
 
     /// <summary>
-    /// How duplicate messages with the same contents should be logged
+    /// How timestamps should be logged
+    /// </summary>
+    public static TimeDisplay TimeDisplay = TimeDisplay.Both;
+
+    /// <summary>
+    /// Should time zones be displayed alongside the time
     /// </summary>
     /// <remarks>
-    /// Is temporarily set to <see cref="DuplicatesLogType.Nothing"/> when logging lists while <see cref="ListLogType.Multiple"/> is enabled
+    /// Time zone abbreviations are automatically interpolated from the timezone name
+    /// <code>
+    /// Eastern Standard Time -> EST
+    /// </code>
     /// </remarks>
-    public static DuplicatesLogType DuplicatesLogType = DuplicatesLogType.Nothing;
+    // ReSharper disable once FieldCanBeMadeReadOnly.Global
+    // ReSharper disable once ConvertToConstant.Global
+    // ReSharper disable once MemberCanBePrivate.Global
+    public static bool ShouldDisplayTimeZones = true;
+
+    /// <summary>
+    /// How the time should be formatted when logged
+    /// </summary>
+    // ReSharper disable once FieldCanBeMadeReadOnly.Global
+    // ReSharper disable once ConvertToConstant.Global
+    // ReSharper disable once MemberCanBePrivate.Global
+    public static string TimeFormat = "HH:mm:ss.fff";
 
     /// <summary>
     /// Invoked whenever a log is actually written

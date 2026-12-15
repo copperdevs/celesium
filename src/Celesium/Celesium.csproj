@@ -51,6 +51,9 @@
         <Compile Update="Logging\Log.Usage.cs">
             <DependentUpon>Log.cs</DependentUpon>
         </Compile>
+        <Compile Update="Logging\Log.Utility.cs">
+          <DependentUpon>Log.cs</DependentUpon>
+        </Compile>
     </ItemGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
