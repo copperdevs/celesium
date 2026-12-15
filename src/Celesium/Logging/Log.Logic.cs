@@ -35,22 +35,19 @@ public static partial class Log
         var color = AnsiColors.GetColor(colorName);
         var backgroundColor = AnsiColors.GetBackgroundColor(colorName);
 
-        var time = IncludeTimestamps ? $"{utcNow:HH:mm:ss}" : "";
-        var timeSpacer = IncludeTimestamps ? " " : "";
-
-        var timeText = $"{AnsiColors.Black}{AnsiColors.LightGrayBackground}{time}{AnsiColors.Black}{AnsiColors.Reset}{timeSpacer}";
+        var timeText = CreateTimeText(utcNow);
         var categoryText = category is not null ? $"{AnsiColors.Black}{AnsiColors.LightGrayBackground}{category}{AnsiColors.Reset} " : string.Empty;
         var prefixText = $"{AnsiColors.Black}{backgroundColor}{prefix}:{AnsiColors.Reset}";
 
         var context = new LoggedMessage(logType, timeNow, prefix, message.ToString()!);
-        Write($"{timeText}{categoryText}{prefixText} {color}{message}", timeText, context);
+        Write($"{timeText}{categoryText}{prefixText} {color}{message}", context);
     }
 
     private static bool HandleList(AnsiColors.Names colorName, string prefix, object message, LogType logType, string? category)
     {
         // you never know sadly
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        
+
         if (message is string || message is not IEnumerable enumerable)
             return false;
 
@@ -106,12 +103,9 @@ public static partial class Log
         var color = AnsiColors.GetColor(colorName);
         var backgroundColor = AnsiColors.GetBackgroundColor(colorName);
 
-        var time = IncludeTimestamps ? $"{utcNow:HH:mm:ss}" : "";
-        var timeSpacer = IncludeTimestamps ? " " : "";
-
-        var timeText = $"{AnsiColors.Black}{AnsiColors.LightGrayBackground}{time}{AnsiColors.Black}{AnsiColors.Reset}{timeSpacer}";
+        var timeText = CreateTimeText(utcNow);
         var prefixText = $"{AnsiColors.Black}{backgroundColor}{prefix}:{AnsiColors.Reset}";
-        var rawPrefixText = $"{time}{timeSpacer}{(category is not null ? $"{category} " : "")}{prefix}: "; // can't use prefixText&timeText for length of text due to AnsiColors coloring
+        var rawPrefixText = $"{timeText}{(category is not null ? $"{category} " : "")}{prefix}: "; // can't use prefixText&timeText for length of text due to AnsiColors coloring
         var categoryText = category is not null ? $"{AnsiColors.Black}{AnsiColors.LightGrayBackground}{category}{AnsiColors.Reset} " : string.Empty;
 
         // we don't handle ListLogType.Direct here because it's handled earlier in HandleList so the proper types can be logged instead of a string list
@@ -136,15 +130,8 @@ public static partial class Log
             _ => throw new ArgumentOutOfRangeException()
         };
 
-        var previous = DuplicatesLogType;
-
-        if (ListLogType == ListLogType.Multiple)
-            previous = DuplicatesLogType.Nothing;
-
         var context = new LoggedMessage(logType, timeNow, prefix, prunedList.Count == 1 ? prunedList[0] : string.Join(Environment.NewLine, prunedList));
-        Write($"{timeText}{categoryText}{prefixText} {color}{result}", timeText, context);
-
-        DuplicatesLogType = previous;
+        Write($"{timeText}{categoryText}{prefixText} {color}{result}", context);
 
         return;
 
@@ -168,46 +155,13 @@ public static partial class Log
         }
     }
 
-    private static string? previousMessage;
-    private static int previousMessageCount = 1;
-
-    private static void Write(string finalMessage, string timeMessageContent, LoggedMessage context)
+    private static void Write(string finalMessage, LoggedMessage context)
     {
         OnLog?.Invoke(context);
         if (!WritingEnabled)
             return;
 
         var extra = string.Empty;
-
-        if (DuplicatesLogType != DuplicatesLogType.Nothing)
-        {
-            var msg = DuplicatesLogType switch
-            {
-                DuplicatesLogType.Numbered => finalMessage,
-                DuplicatesLogType.IgnoreTime => finalMessage.Remove(0, timeMessageContent.Length),
-                _ => throw new ArgumentOutOfRangeException()
-            };
-
-            var isSame = previousMessage == msg;
-
-            if (isSame)
-            {
-                previousMessageCount++;
-
-                if (Console.CursorTop > 0)
-                    Console.CursorTop--;
-            }
-            else
-            {
-                previousMessageCount = 1;
-            }
-
-            previousMessage = msg;
-
-            extra = previousMessageCount > 1 ? $" x{previousMessageCount}" : "";
-
-            Console.Write("\r" + new string(' ', Console.BufferWidth - 1) + "\r");
-        }
 
         Console.Write($"{finalMessage}{AnsiColors.Reset}{extra}{Environment.NewLine}");
     }

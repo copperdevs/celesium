@@ -9,6 +9,37 @@ public static class Program
     {
         Log.OnLog += message => Console.WriteLine(JsonSerializer.Serialize(message));
 
+        Log.ShouldDisplayTimeZones = true;
+        
+        Log.TimeDisplay = TimeDisplay.Both;
+        LogTestMessages();
+
+        Log.TimeDisplay = TimeDisplay.UTC;
+        LogTestMessages();
+
+        Log.TimeDisplay = TimeDisplay.Local;
+        LogTestMessages();
+
+        Log.TimeDisplay = TimeDisplay.None;
+        LogTestMessages();
+        
+        Log.ShouldDisplayTimeZones = false;
+        
+        Log.TimeDisplay = TimeDisplay.Both;
+        LogTestMessages();
+
+        Log.TimeDisplay = TimeDisplay.UTC;
+        LogTestMessages();
+
+        Log.TimeDisplay = TimeDisplay.Local;
+        LogTestMessages();
+
+        Log.TimeDisplay = TimeDisplay.None;
+        LogTestMessages();
+    }
+
+    public static void LogTestMessages()
+    {
         TestLogHolder(Log.Debug, Log.Debug);
         TestLogHolder(Log.Info, Log.Info);
         TestLogHolder(Log.Runtime, Log.Runtime);
@@ -66,7 +97,7 @@ public static class Program
             ["two"] = "test 2",
             ["three"] = "test 3"
         };
-        
+
         baseLog?.Invoke(dictionary);
         categoryLog?.Invoke(dictionary, "Category");
     }
